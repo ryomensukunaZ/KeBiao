@@ -1,0 +1,1045 @@
+<!doctype html>
+<!--
+MIT License
+
+Copyright (c) 2026 KeBiao contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-->
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f6f7fb">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>課曆 KeBiao ｜ 課表轉行事曆</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%236151dd'/%3E%3Cpath d='M8 16l5 5 11-11' stroke='white' stroke-width='3' fill='none'/%3E%3C/svg%3E">
+  <style>
+:root {
+  --ink:#1d233a; --muted:#667088; --faint:#858da2; --paper:#fff; --line:#e5e8f0;
+  --bg:#f5f6fb; --primary:#5c4ad9; --light:#f0eefe; --danger:#c03045;
+  --shadow:0 2px 4px #28336604,0 6px 22px #28336603;
+  --hour:55px; --gutter:70px;
+  font:15px/1.5 "Segoe UI","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  color:var(--ink); background:var(--bg); font-variant-numeric:tabular-nums;
+}
+* {box-sizing:border-box}
+body,h1,h2,h3,p {margin:0}
+button,input,select {color:inherit;font:inherit}
+button,select {cursor:pointer}
+button {border:0;background:transparent;padding:0;transition:background .14s,color .14s,box-shadow .14s}
+button:disabled {cursor:default;opacity:.48}
+:focus-visible {outline:3px solid #857ff0;outline-offset:2px}
+[hidden] {display:none!important}
+svg {display:block;flex-shrink:0}
+.ico {width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wrap {width:min(1312px,93%);margin:0 auto}
+.topbar {background:white;border-bottom:1px solid var(--line)}
+.bar-inner,.brand,.bar-actions,.actions,.hero,.headline,.sub,.title-row,.toolbar,.view,.week-switch,.side-heading,.foot,.foot span,.dialog-heading,.dialog-actions,.inline,.row,.chips {display:flex;align-items:center}
+.bar-inner,.hero,.toolbar,.foot,.side-heading,.dialog-heading {justify-content:space-between}
+.bar-inner {height:69px}
+.brand {gap:9px;font-size:21px;font-weight:800;line-height:1}
+.brand [lang=en] {font-size:19px;letter-spacing:-.7px;color:var(--primary);margin-left:-3px;font-weight:700}
+.bar-actions {gap:5px}
+#storage {display:flex;align-items:center;gap:7px;border-right:1px solid var(--line);padding-right:22px;margin-right:7px;color:var(--muted);font-size:13px}
+#storage svg {color:#409578}
+#storage.warn,#storage.warn svg {color:var(--danger)}
+.btn,.demo,#status,.legend,.pill {display:inline-flex;align-items:center;justify-content:center;gap:8px;flex-shrink:0;font-weight:600;white-space:nowrap}
+.btn {font-size:14px;line-height:1.35;padding:0 17px;min-height:42px;background:white;border:1px solid #dce0ea;border-radius:10px;box-shadow:0 2px 3px #22326605;color:#373f56}
+.btn:hover:enabled,.week-switch button:enabled:hover {background:#f7f8fb}
+.btn.primary {background:var(--primary);color:white;border-color:transparent;box-shadow:0 2px 5px #5140bd24}
+.btn.primary:enabled:hover {background:#493ac2}
+.btn.plain,.btn.link {background:transparent;border-color:transparent;box-shadow:none;padding:0 12px;min-height:36px;color:#555e77}
+.btn.icon-only {padding:0;width:36px;min-height:36px}
+.btn.small {min-height:33px;padding:0 10px;font-size:13px;gap:4px;border-radius:8px}
+.btn.small svg {width:16px;height:16px;stroke-width:2}
+.btn.link,.btn.tinted {color:var(--primary)}
+.btn.tinted {background:var(--light);border:none;box-shadow:none}
+.btn.link:hover:enabled,.btn.tinted:hover:enabled {background:#e6e2fe}
+.btn.destructive {color:var(--danger);border-color:transparent;background:#fff0f1;box-shadow:none}
+.btn.destructive:hover:enabled {background:#ffe1e3}
+.hero {padding:32px 0 25px;gap:16px}
+.headline {gap:14px}
+h1 {font-size:30px;line-height:1.28;letter-spacing:-.8px}
+.demo {font-size:12px;color:#6355bc;border-radius:7px;background:#eae7fe;padding:4px 8px 4px 10px;gap:4px}
+.demo:hover {background:#e0dcfd}
+.demo .ico {width:14px;height:14px}
+.sub {gap:8px;color:var(--muted);font-size:14px;margin-top:8px;line-height:1.4}
+.sub .ico,.foot .ico {width:16px;height:16px}
+.sep {width:3px;height:3px;background:#a5abbd;border-radius:50%;margin:0 3px}
+.actions {gap:11px}
+.layout {display:grid;grid-template-columns:minmax(0,1fr) clamp(315px,27.3%,360px);align-items:start;gap:22px;padding-bottom:48px}
+.panel {border-radius:17px;border:1px solid var(--line);background:white;box-shadow:var(--shadow);min-width:0}
+.toolbar {gap:12px 18px;flex-wrap:wrap;padding:17px 22px}
+h2 {font-size:18px;line-height:1.45;letter-spacing:-.3px}
+.title-row {gap:10px;white-space:nowrap}
+#status,.pill {font-size:12px;border-radius:20px;padding:4px 9px;gap:4px;line-height:1.4;color:#187858;background:#e6f7ef}
+#status .ico {width:14px;height:14px;stroke-width:2.1}
+#status:hover {box-shadow:inset 0 0 0 1px currentColor}
+#status.alert,.pill.alert {background:#ffebee;color:var(--danger)}
+.view {gap:18px}
+.toggle {display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);cursor:pointer;position:relative}
+.toggle input {opacity:0;position:absolute;margin:0;width:30px;height:20px;cursor:pointer}
+.toggle span {width:30px;height:18px;border-radius:20px;background:#d2d6e2;transition:background .18s}
+.toggle span:before {content:"";display:block;background:white;border-radius:50%;width:14px;height:14px;margin:2px;box-shadow:0 1px 3px #29304622;transition:transform .18s}
+.toggle input:focus-visible+span {outline:2px solid var(--primary);outline-offset:2px}
+.toggle input:checked+span {background:var(--primary)}
+.toggle input:checked+span:before {transform:translateX(12px)}
+.toggle input:disabled+span {opacity:.65}
+.week-switch {height:34px;border-radius:9px;border:1px solid #dfe2ec;font-size:13px;box-shadow:0 1px 2px #22233304}
+.week-switch button {display:grid;place-items:center;color:#5e6980;width:31px;height:31px;border-radius:8px}
+.week-switch svg {width:15px;height:15px}
+.week-switch label {display:flex;position:relative;align-items:center;border-inline:1px solid var(--line);height:100%}
+.week-switch label svg {position:absolute;right:9px;pointer-events:none}
+.week-switch select {appearance:none;background:none;border:none;font-size:13px;font-weight:600;text-align:center;padding:0 24px 0 7px;width:101px;height:100%}
+.scroller {overflow:auto;scrollbar-width:thin}
+#grid {min-width:calc(var(--gutter) + var(--n) * 110px)}
+.calendar-head,.body-grid {display:grid;grid-template-columns:var(--gutter) repeat(var(--n), minmax(0,1fr))}
+.calendar-head {background:#f9fafc;border-block:1px solid var(--line);color:#505972;font-weight:600;font-size:14px;min-height:43px}
+.calendar-head>div {display:flex;align-items:center;justify-content:center;gap:5px;min-width:0}
+.calendar-head>div+div,.day {border-left:1px solid var(--line)}
+.calendar-head .date {font-size:12px;color:var(--muted);font-weight:400}
+.calendar-head .off,.calendar-head .off .date {color:#b35544}
+.calendar-head>div:first-child {color:var(--faint);font-weight:400;font-size:12px}
+.body-grid {height:calc(var(--hour) * var(--hours));position:relative}
+.day {position:relative;background:repeating-linear-gradient(to bottom,transparent 0,transparent calc(var(--hour) - 1px),#ebedf4 calc(var(--hour) - 1px),#ebedf4 var(--hour))}
+.day.out,.day.off {background:repeating-linear-gradient(-45deg,#fafbfe 0,#fafbfe 6px,#f2f4fa 6px,#f2f4fa 7px)}
+.day.off:after {content:'停課';display:block;text-align:center;padding-top:12px;color:#a26c60;font-size:12px}
+.times,.calendar-head>div:first-child {background:#fafbfe;position:sticky;left:0;z-index:2;box-shadow:1px 0 var(--line)}
+.times span {height:var(--hour);display:block;text-align:center;font-size:12px;font-weight:500;color:var(--muted);padding-top:7px;border-bottom:1px solid var(--line)}
+.slot {display:block;width:100%;height:var(--hour);color:transparent}
+.slot:enabled:hover,.slot:focus-visible {background:#f5f4fe;color:var(--primary)}
+.slot:after {content:'+';font-size:22px}
+.block {position:absolute;display:flex;flex-flow:column nowrap;align-items:flex-start;gap:2px;overflow:hidden;justify-content:center;border-radius:8px;text-align:left;color:var(--fg);background:var(--fill);padding:2px 7px 2px 11px;line-height:1.48;box-shadow:inset 3px 0 var(--accent);font-size:12px;z-index:1;min-height:4px}
+.block:hover,.block:focus-visible {box-shadow:inset 3px 0 var(--accent),0 0 0 1.5px var(--accent);z-index:2}
+.block.clash {outline:2px solid #e35061;outline-offset:-2px}
+.block strong,.block span,.block small,.row-copy strong,.ellipsis {display:block;max-width:100%;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+.block strong {font-size:14px}
+.block span.to {display:inline}
+.quick-add {display:none}
+.block small {font-size:12px}
+.block .ico {width:12px;height:12px;display:inline;vertical-align:-2px;margin-right:3px}
+.block .badge {font-size:10px;margin-left:5px;border-radius:4px;background:#ffffff9c;padding:1px 3px;vertical-align:1px}
+.block.short {padding-left:7px;gap:0}
+.block.short strong {font-size:12px}
+.foot {padding:13px 21px;color:var(--muted);font-size:12px;gap:8px;flex-wrap:wrap}
+.foot span {gap:6px}
+aside {display:flex;flex-direction:column;gap:18px;min-width:0}
+.side-heading {padding:17px 19px 15px 21px;gap:8px}
+.count {font-size:13px;color:#636c83;background:#f0f2f7;padding:1px 7px;line-height:20px;border-radius:7px;font-weight:600}
+#list {padding:0 12px 8px}
+.row {text-align:left;gap:12px;width:100%;padding:14px 10px;position:relative;min-width:0;border-radius:9px}
+.row:hover {background:#f7f8fb}
+#list .row+.row:before {content:'';border-top:1px solid #eef0f5;position:absolute;left:10px;right:10px;top:0}
+.dot {display:block;flex-shrink:0;background:var(--accent);height:11px;width:11px;border-radius:4px}
+.row .dot {align-self:flex-start;margin-top:6px}
+.row-copy {display:block;flex:1;min-width:0}
+.row-title {display:flex;align-items:center;gap:7px;min-width:0;line-height:22px}
+.row-copy strong {font-size:15px}
+.row-copy small {display:block;font-size:13px;color:var(--muted);margin-top:3px}
+.row .ico {color:#8993a9;width:16px;height:16px}
+.row:hover .ico {color:var(--primary)}
+.period {font-weight:600;color:var(--fg);background:var(--fill);flex-shrink:0;font-size:11px;line-height:18px;padding:0 6px;border-radius:5px}
+.row .alert {color:var(--danger);white-space:nowrap;font-size:12px}
+.rest .side-heading {padding-bottom:11px}
+#daysOff {padding:0 22px 21px}
+.empty {font-size:14px;line-height:1.75;color:var(--muted)}
+#list .empty {display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;border-top:1px solid var(--line);padding:30px 6px}
+#list .empty .ico {width:29px;height:29px;color:var(--primary)}
+.chips {gap:7px;flex-wrap:wrap}
+.chip {display:flex;align-items:center;gap:5px;border-radius:7px;font-size:13px;background:#f0f2f8;padding:5px 9px;color:#4d5870}
+.chip:hover {background:#e7e6fa}
+.chip svg {width:14px;height:14px}
+
+body:has(dialog[open]) {overflow:hidden}
+dialog {width:min(472px,94%);max-width:none;max-height:92dvh;padding:0;border:0;border-radius:19px;box-shadow:0 22px 90px #0f173638;color:var(--ink);overflow:auto;overscroll-behavior:contain}
+dialog::backdrop {background:#14183460;backdrop-filter:blur(3px)}
+.dialog-heading {position:sticky;z-index:3;top:0;border-bottom:1px solid var(--line);background:white;padding:16px 19px 16px 24px}
+.dialog-heading h2 {font-size:19px}
+.dialog-content {padding:22px 24px;line-height:1.65;font-size:14px;color:#414962;overflow-wrap:anywhere}
+.dialog-actions {position:sticky;bottom:0;border-top:1px solid var(--line);padding:16px 24px;gap:10px;background:white;z-index:3}
+.grow {flex:1}
+.fields,.guide {display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.guide {gap:5px}
+.guide h3 {font-size:15px;color:var(--ink)}
+.guide p {margin-bottom:10px}
+.hint {font-size:13px;color:var(--muted);line-height:1.65}
+.info,.warning,#error {background:#f2f1ff;color:#5046a8;border-radius:10px;padding:12px 15px;font-size:14px}
+.warning {background:#fff5e4;color:#915314}
+#error {color:#a52438;background:#ffeef0;margin-top:14px}
+.fields label,.fields>div,.fields summary {font-weight:600}
+.fields p,.fields .info,.fields input,.fields select {font-weight:400}
+.two {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.fields input:not([type=radio]),.fields select {display:block;color:var(--ink);background:#fff;width:100%;min-width:0;min-height:42px;font-size:15px;padding:8px 10px;border:1px solid #d9dce6;border-radius:9px;margin-top:5px}
+.fields input::placeholder {color:#959cac}
+.fields label {min-width:0}
+.swatches {display:flex;align-items:center;gap:clamp(6px,2.4vw,15px);margin-top:7px}
+.swatches label {position:relative;cursor:pointer}
+.swatches input {position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.swatches span {width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:transparent;background:var(--accent)}
+.swatches .ico {stroke-width:2.6}
+.swatches input:checked+span {color:white;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--accent)}
+.swatches input:focus-visible+span {outline:2px solid var(--ink);outline-offset:4px}
+summary {cursor:pointer;font-weight:600}
+details[open] summary {margin-bottom:10px}
+details p {padding-bottom:7px}
+.inline {gap:9px}
+.fields .inline input[type=date] {margin:0}
+.dates .chips:not(:empty) {margin-top:10px}
+#toast {position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:10;max-width:92vw;width:max-content;border-radius:11px;background:#222a43;color:white;padding:11px 18px;font-size:14px;box-shadow:0 4px 20px #0f173620;pointer-events:none}
+@media(min-width:1450px) {
+  :root {--hour:60px}
+}
+@media(max-width:1150px) {
+  .wrap {width:95%}
+  .layout {gap:16px;grid-template-columns:minmax(0,1fr) 294px}
+  .block {padding-left:8px;padding-right:4px}
+  .block strong {font-size:13px}
+  .side-heading {padding-inline:16px}
+  #list {padding-inline:7px}
+  .toolbar {padding-inline:16px}
+  .view {gap:12px}
+}
+@media(max-width:980px) {
+  .layout {grid-template-columns:minmax(0,1fr)}
+  .wrap {width:93%}
+  aside {display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);align-items:start;gap:16px}
+  .courses,.rest {min-width:0}
+  .hero {padding-block:25px 20px}
+  :root {--hour:53px}
+}
+@media(max-width:690px) {
+  :root {--hour:52px;--gutter:53px}
+  .bar-inner {height:59px}
+  .brand {font-size:19px;gap:7px}
+  .brand svg {width:32px;height:32px}
+  .brand [lang=en] {font-size:17px}
+  #storage:not(.warn),.bar-actions span:not(#storage) {display:none}
+  #storage.warn {padding:0 6px 0 0;margin:0;font-size:12px}
+  .bar-actions .btn {padding:0 8px}
+  .hero {flex-direction:column;align-items:stretch;gap:16px}
+  .hero h1 {font-size:25px}
+  .hero .sub {font-size:13px}
+  .hero .actions .btn {flex:1;padding-inline:6px}
+  .toolbar {padding:14px 15px;gap:13px}
+  .quick-add {display:inline-flex}
+  #grid {min-width:calc(var(--gutter) + var(--n) * 48px)}
+  .day {container-type:inline-size}
+  .calendar-head>div {flex-direction:column;gap:0;line-height:1.35}
+  .calendar-head .date {font-size:11px}
+  .block {padding:3px 4px 3px 7px;border-radius:6px;font-size:11px}
+  @container (width < 100px) {
+    .block strong {font-size:12px;white-space:normal;overflow-wrap:anywhere;text-wrap:balance;line-height:1.35}
+    .block span.to,.block small {display:none}
+    .block .badge {display:table;margin:3px 0 0;font-size:10px}
+  }
+  .block {box-shadow:inset 2px 0 var(--accent);padding-inline:5px 2px}
+  .block.short {padding-left:5px}
+  .title-row {gap:8px}
+  .view {width:100%;justify-content:space-between;flex-direction:row-reverse}
+  .view .toggle {font-size:12px}
+  .foot {padding:12px 14px;font-size:11px}
+  .times span {font-size:11px}
+  .week-switch select {width:94px}
+  .calendar-head {min-height:39px;font-size:13px}
+  .panel {border-radius:14px}
+  aside {display:flex;align-items:stretch}
+  .side-heading {padding:15px 16px}
+  .dialog-content {padding:18px}
+  .dialog-heading {padding:13px 12px 13px 18px}
+  .dialog-actions {padding:14px 16px}
+  .dialog-actions .btn {padding-inline:12px}
+  .two {gap:10px}
+  .fields input:not([type=radio]),.fields select {font-size:16px;padding-inline:6px}
+  .scroller {scrollbar-width:auto}
+}
+@media(max-width:375px) {
+  .two {grid-template-columns:1fr}
+  .fields,.actions,.dialog-actions {gap:8px}
+  .dialog-actions .btn {padding-inline:8px}
+  .foot {padding-inline:10px}
+  .swatches {gap:6px}
+  .swatches span {width:26px;height:26px}
+  .view {gap:6px}
+}
+
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap bar-inner">
+      <div class="brand">
+        <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true">
+          <rect x="1" y="3" width="38" height="36" rx="11" fill="#6050dd"/>
+          <path d="M11 4v5m18-5v5" stroke="#6050dd" stroke-width="5" stroke-linecap="round"/>
+          <path d="M12 7v4m16-4v4" stroke="white" stroke-width="3.3" stroke-linecap="round"/>
+          <path d="M7 15h26v12a6 6 0 0 1-6 6H13a6 6 0 0 1-6-6Z" fill="white"/>
+          <path d="m14 24 4 4 8-8" fill="none" stroke="#6050dd" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>課曆</span><span lang="en">KeBiao</span>
+      </div>
+      <div class="bar-actions">
+        <span id="storage" role="status"></span>
+        <button class="btn plain" data-action="help" aria-label="使用說明"><i data-icon="help"></i><span>使用說明</span></button>
+        <button class="btn plain icon-only" data-action="more" aria-label="資料管理" title="資料管理"><i data-icon="more"></i></button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="hero">
+      <div>
+        <div class="headline"><h1>我的課表</h1><button id="demo" class="demo" data-action="clearDemo" title="移除未修改的範例課程" hidden>移除範例<i data-icon="x"></i></button></div>
+        <div id="term" class="sub"></div>
+      </div>
+      <div class="actions">
+        <button class="btn" data-action="settings"><i data-icon="sliders"></i>學期設定</button>
+        <button id="export" class="btn primary" data-action="export"><i data-icon="download"></i>匯出行事曆</button>
+      </div>
+    </div>
+    <div class="layout">
+      <section class="panel calendar" aria-labelledby="previewTitle">
+        <div class="toolbar">
+          <div class="title-row"><h2 id="previewTitle">課表預覽</h2><button id="status" data-action="conflicts"></button></div>
+          <button class="btn small tinted quick-add" data-action="add"><i data-icon="plus"></i>新增課程</button>
+          <div class="view">
+            <label class="toggle"><input type="checkbox" id="weekend"><span></span>顯示週末</label>
+            <div class="week-switch">
+              <button id="prev" aria-label="上一週" data-action="prev"><i data-icon="left"></i></button>
+              <label><select id="week" aria-label="選擇週次"></select><i data-icon="down"></i></label>
+              <button id="next" aria-label="下一週" data-action="next"><i data-icon="right"></i></button>
+            </div>
+          </div>
+        </div>
+        <div class="scroller" tabindex="0" aria-label="課表時間格，可橫向捲動"><div id="grid"></div></div>
+        <div class="foot"><span id="total"></span><span><i data-icon="clock"></i>台北時間 UTC+8</span></div>
+      </section>
+      <aside>
+        <section class="panel courses" aria-labelledby="courseTitle">
+          <div class="side-heading">
+            <div class="title-row"><h2 id="courseTitle">課程清單</h2><span class="count" id="count"></span></div>
+            <button class="btn small tinted" data-action="add"><i data-icon="plus"></i>新增課程</button>
+          </div>
+          <div id="list"></div>
+        </section>
+        <section class="panel rest" aria-labelledby="restTitle">
+          <div class="side-heading">
+            <div class="title-row"><h2 id="restTitle">全校停課日</h2><span class="count" id="offCount"></span></div>
+            <button class="btn small link" data-action="holidays"><i data-icon="plus"></i>設定</button>
+          </div>
+          <div id="daysOff"></div>
+        </section>
+      </aside>
+    </div>
+    <noscript>請在瀏覽器中啟用 JavaScript 以使用課曆。</noscript>
+  </main>
+  <dialog id="modal" aria-labelledby="modalTitle"></dialog>
+  <input type="file" id="file" hidden accept=".json,application/json">
+  <div id="toast" role="status" hidden></div>
+  <script>
+(function () {
+  "use strict";
+
+  const DAY = 86400000;
+  const MINUTE = 60000;
+  const TAIPEI_OFFSET = 8 * 60;
+  const TIME = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
+
+  // Treat calendar dates as whole UTC days. Browser time zones and DST must
+  // never shift a date or change how many weeks have elapsed.
+  function dateMs(date) {
+    if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date) || date.startsWith("0000")) {
+      return NaN;
+    }
+    const ms = Date.parse(date + "T00:00:00Z");
+    return Number.isFinite(ms) && isoDate(ms) === date ? ms : NaN;
+  }
+
+  function isoDate(ms) {
+    return new Date(ms).toISOString().slice(0, 10);
+  }
+
+  function validDate(date) {
+    return Number.isFinite(dateMs(date));
+  }
+
+  function addDays(date, delta) {
+    if (!Number.isSafeInteger(delta)) return "";
+    const ms = dateMs(date) + delta * DAY;
+    const year = new Date(ms).getUTCFullYear();
+    return year >= 1 && year <= 9999 ? isoDate(ms) : "";
+  }
+
+  function mondayDay(ms) {
+    return (new Date(ms).getUTCDay() + 6) % 7 + 1;
+  }
+
+  function weekday(date) {
+    return mondayDay(dateMs(date));
+  }
+
+  function weekOf(termStart, date) {
+    const start = dateMs(termStart);
+    const monday = start - (mondayDay(start) - 1) * DAY;
+    return 1 + Math.floor((dateMs(date) - monday) / (7 * DAY));
+  }
+
+  function termOf(state) {
+    const start = dateMs(state?.start);
+    const end = dateMs(state?.end);
+    if (!(start <= end)) return null;
+    return {
+      start, end,
+      firstDay: mondayDay(start),
+      excluded: new Set(Array.isArray(state.excluded) ? state.excluded : [])
+    };
+  }
+
+  function validSchedule(course) {
+    return Number.isInteger(course?.day) && course.day >= 1 && course.day <= 7 &&
+      ["all", "odd", "even"].includes(course.frequency);
+  }
+
+  function validTimes(course) {
+    return typeof course.start === "string" && TIME.test(course.start) &&
+      typeof course.end === "string" && TIME.test(course.end) && course.start < course.end;
+  }
+
+  function interval(course) {
+    return course.frequency === "all" ? 1 : 2;
+  }
+
+  function datesFor(term, course) {
+    if (!term || !validSchedule(course)) return [];
+    const excluded = new Set(Array.isArray(course.excluded) ? course.excluded : []);
+    // Start at the target weekday in week 1, even for a partial first week.
+    // Skipping a holiday never changes the parity of later weeks.
+    const step = interval(course) * 7 * DAY;
+    const offset = course.day - term.firstDay + (course.frequency === "even" ? 7 : 0);
+    const dates = [];
+    for (let ms = term.start + offset * DAY; ms <= term.end; ms += step) {
+      if (ms < term.start) continue;
+      const date = isoDate(ms);
+      if (!term.excluded.has(date) && !excluded.has(date)) dates.push(date);
+    }
+    return dates;
+  }
+
+  function courseDates(state, course) {
+    return datesFor(termOf(state), course);
+  }
+
+  function conflicts(state) {
+    const term = termOf(state);
+    if (!term || !Array.isArray(state.courses)) return [];
+    const courses = state.courses.filter(c => validSchedule(c) && validTimes(c) && c.id);
+    const meetings = courses.map(c => new Set(datesFor(term, c)));
+    const pairs = [];
+    for (let i = 0; i < courses.length; i++) {
+      const a = courses[i];
+      for (let j = i + 1; j < courses.length; j++) {
+        const b = courses[j];
+        if (a.day !== b.day || a.end <= b.start || b.end <= a.start) continue;
+        const dates = [...meetings[i]].filter(date => meetings[j].has(date));
+        if (dates.length) pairs.push({ a: a.id, b: b.id, dates });
+      }
+    }
+    return pairs;
+  }
+
+  function utcStamp(date) {
+    return date.toISOString().slice(0, 19).replace(/[-:]/g, "") + "Z";
+  }
+
+  function taipeiStamp(ms, time) {
+    const [hours, minutes] = time.split(":").map(Number);
+    return utcStamp(new Date(ms + (hours * 60 + minutes - TAIPEI_OFFSET) * MINUTE));
+  }
+
+  function escapeText(text) {
+    return text.replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/g, "")
+      .replace(/[\\,;]/g, "\\$&")
+      .replace(/\r\n|\r|\n/g, "\\n");
+  }
+
+  // RFC 5545 folds lines at 75 octets, counting the continuation space.
+  function fold(line) {
+    let result = "";
+    let bytes = 0;
+    for (const char of line) {
+      const code = char.codePointAt(0);
+      const size = code < 0x80 ? 1 : code < 0x800 ? 2 : code < 0x10000 ? 3 : 4;
+      if (bytes + size > 75) {
+        result += "\r\n ";
+        bytes = 1;
+      }
+      result += char;
+      bytes += size;
+    }
+    return result;
+  }
+
+  function toICS(state, now = new Date()) {
+    const term = termOf(state);
+    if (!term || !Array.isArray(state.courses)) throw new RangeError("請確認學期日期與課表。");
+    const lines = [
+      "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//KeBiao//Timetable//EN", "CALSCALE:GREGORIAN"
+    ];
+    const stamp = utcStamp(now);
+    const ids = new Set();
+    for (const c of state.courses) {
+      if (!validSchedule(c) || !validTimes(c) ||
+          typeof c.id !== "string" || !c.id.trim() || ids.has(c.id) ||
+          typeof c.name !== "string" || !c.name.trim() ||
+          (c.room != null && typeof c.room !== "string")) {
+        throw new RangeError("請確認課程名稱、識別碼、教室與上課時間。");
+      }
+      ids.add(c.id);
+      const dates = datesFor(term, c);
+      if (!dates.length) continue;
+      const first = dateMs(dates[0]);
+      const last = dateMs(dates[dates.length - 1]);
+      lines.push(
+        "BEGIN:VEVENT",
+        "UID:" + encodeURIComponent(c.id) + "@kebiao.local",
+        "DTSTAMP:" + stamp,
+        "DTSTART:" + taipeiStamp(first, c.start),
+        "DTEND:" + taipeiStamp(first, c.end),
+        "SUMMARY:" + escapeText(c.name)
+      );
+      if (c.room) lines.push("LOCATION:" + escapeText(c.room));
+      if (first !== last) {
+        // In UTC, early Taipei classes start on the previous weekday. Let
+        // DTSTART supply that weekday and bound the series by actual meetings.
+        const weeks = interval(c);
+        lines.push("RRULE:FREQ=WEEKLY;INTERVAL=" + weeks + ";UNTIL=" + taipeiStamp(last, c.start));
+        const active = new Set(dates);
+        const missing = [];
+        for (let ms = first + weeks * 7 * DAY; ms < last; ms += weeks * 7 * DAY) {
+          if (!active.has(isoDate(ms))) missing.push(taipeiStamp(ms, c.start));
+        }
+        if (missing.length) lines.push("EXDATE:" + missing.join(","));
+      }
+      lines.push("END:VEVENT");
+    }
+    lines.push("END:VCALENDAR");
+    return lines.map(fold).join("\r\n") + "\r\n";
+  }
+
+  const engine = Object.freeze({ validDate, addDays, weekday, weekOf, courseDates, conflicts, toICS });
+  globalThis.CourseEngine = engine;
+  if (typeof module !== "undefined" && module.exports) module.exports = engine;
+})();
+
+</script>
+  <script>
+(() => {
+  'use strict';
+  const E = globalThis.CourseEngine;
+  const $ = selector => document.querySelector(selector);
+  const modal = $('#modal');
+  const storageKey = 'kebiao.schedule.v1';
+  const labels = ['','週一','週二','週三','週四','週五','週六','週日'];
+  const frequencies = { all:'每週', odd:'單週', even:'雙週' };
+  const colors = {
+    purple: ['紫色','#8063de','#eee9ff','#5136ad'],
+    blue:   ['藍色','#568ae7','#e6efff','#285bb6'],
+    teal:   ['綠色','#31ae90','#dff6ed','#117254'],
+    orange: ['橘色','#ef9951','#fff0df','#9b4f14'],
+    rose:   ['粉色','#df739d','#fce7f0','#a53362'],
+    cyan:   ['青色','#3caec3','#dff5fb','#14697f'],
+    gold:   ['黃色','#d9ac37','#fff5ce','#8b630a']
+  };
+  const paths = {
+    help:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M9 9a3 3 0 1 1 4.4 2.65Q12 12.45 12 14 M12 17h.01',
+    more:'M5 12h.01M12 12h.01M19 12h.01',
+    save:'M4 4h16v12H4z M2 20h20 M9 10l2 2 4-4',
+    sliders:'M3 7h4m4 0h10M3 17h10m4 0h4M7 5v4a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1 M13 15v4a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-4a1 1 0 0 0-1-1h-2a1 1 0 0 0-1 1',
+    download:'M12 3v12m-5-5 5 5 5-5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4',
+    calendar:'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2M7 3v4m10-4v4M3 10h18',
+    check:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M7.5 12l3 3 6-6',
+    tick:'M5 12l4 4L19 6',
+    alert:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M12 7v6 M12 17h.01',
+    x:'M6 6l12 12M6 18 18 6', left:'M15 6l-6 6 6 6', right:'M9 6l6 6-6 6',down:'M6 9l6 6 6-6',
+    plus:'M12 5v14M5 12h14', clock:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M12 6v6l4 2',
+    edit:'M15 5l4 4m-2-6a2.83 2.83 0 0 1 4 4L8 20l-5 1 1-5Z',
+    pin:'M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0 M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+    trash:'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7',
+    upload:'M12 15V3M7 8l5-5 5 5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4',
+    book:'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5Q16 3 12 6v14'
+  };
+  const icon = key => `<svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="${paths[key]}" ${key==='more'?'style="stroke-width:3.6"':''}/></svg>`;
+  document.querySelectorAll('[data-icon]').forEach(el => el.outerHTML = icon(el.dataset.icon));
+  const esc = text => String(text).replace(/[&<>"']/g, ch => ({
+    '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+  })[ch]);
+  const paint = key => {
+    const [,accent,fill,fg] = colors[key];
+    return `--accent:${accent};--fill:${fill};--fg:${fg}`;
+  };
+  const pad = n => String(n).padStart(2,'0');
+  const minutes = value => Number(value.slice(0,2))*60 + Number(value.slice(3));
+  const dateLabel = d => `${+d.slice(5,7)}/${+d.slice(8)}`;
+  const range = c => `${c.start} – ${c.end}`;
+  const newId = () => crypto.getRandomValues(new Uint32Array(4)).join('-');
+  const sample = () => ({
+    start:'2026-09-07', end:'2027-01-10', excluded:[],
+    courses:[
+      ['作業研究','管理館 301',1,'09:00','10:50','all','purple'],
+      ['行銷管理','商學館 205',1,'14:00','15:50','all','orange'],
+      ['程式設計','資訊館 402',2,'10:00','11:50','all','teal'],
+      ['統計學','管理館 203',3,'08:00','09:50','all','blue'],
+      ['專題討論','研討室 B',3,'13:00','14:50','odd','rose'],
+      ['商用英文','語言中心 201',4,'11:00','12:50','all','cyan'],
+      ['體育','綜合體育館',5,'09:00','10:50','even','orange'],
+      ['生產管理','管理館 502',5,'14:00','15:50','all','purple']
+    ].map(([name,room,day,start,end,frequency,color]) =>
+      ({id:newId(),name,room,day,start,end,frequency,color,excluded:[],demo:true}))
+  });
+
+  // Keep only validated fields when restoring a local backup.
+  const validTerm = (start,end) => E.validDate(start) && E.validDate(end) &&
+    start >= '1980-01-01' && end <= '9998-12-31' && start <= end && E.weekOf(start,end) <= 54;
+  function restore(raw) {
+    const data = JSON.parse(raw);
+    const fail = () => { throw Error('無法讀取這份備份，請確認檔案格式、課程及學期日期。'); };
+    if (!data || !validTerm(data.start,data.end) || !Array.isArray(data.courses) || data.courses.length>100) fail();
+    const dates = list => {
+      if (!Array.isArray(list) || list.length>378 || list.some(d => !E.validDate(d) || d<data.start || d>data.end)) fail();
+      return Array.from(new Set(list)).sort();
+    };
+    const ids = new Set();
+    const courses = data.courses.map(c => {
+      const time = t => typeof t==='string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(t);
+      if (!c || typeof c.id!=='string' || !/^[\w-]{1,96}$/.test(c.id) || ids.has(c.id) ||
+          typeof c.name!=='string' || !c.name.trim() || c.name.length>100 ||
+          typeof c.room!=='string' || c.room.length>100 || !Number.isInteger(c.day) || c.day<1 || c.day>7 ||
+          !time(c.start) || !time(c.end) || c.end<=c.start ||
+          typeof c.color!=='string' || !Object.hasOwn(colors,c.color) ||
+          typeof c.frequency!=='string' || !Object.hasOwn(frequencies,c.frequency)) fail();
+      ids.add(c.id);
+      const {id,name,room,day,start,end,color,frequency} = c;
+      return {id,name,room,day,start,end,color,frequency,excluded:dates(c.excluded),demo:c.demo===true};
+    });
+    return {start:data.start,end:data.end,courses,excluded:dates(data.excluded)};
+  }
+
+  let state, stored = true, firstLoadWarning = '';
+  try {
+    const saved = localStorage.getItem(storageKey);
+    state = saved ? restore(saved) : sample();
+  } catch {
+    state = sample();
+    stored = false;
+    firstLoadWarning = '無法讀取本機課表，目前顯示範例。請用「資料管理」備份修改。';
+  }
+  let week = 0, weekends = false, meetings, pairs, total, toastTimer;
+  const termWeeks = () => E.weekOf(state.start,state.end);
+  const find = id => state.courses.find(c => c.id===id);
+  const dateFor = day => E.addDays(state.start,(week-1)*7 + day - E.weekday(state.start));
+  const hasSamples = () => state.courses.some(c => c.demo);
+  const ordered = () => [...state.courses].sort((a,b) => a.day-b.day || minutes(a.start)-minutes(b.start));
+  function notify(message) {
+    const toast = $('#toast');
+    toast.textContent = message;
+    toast.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.hidden=true,3600);
+  }
+  function commit(message) {
+    try {
+      localStorage.setItem(storageKey,JSON.stringify(state));
+      stored = true;
+    } catch { stored=false; }
+    modal.close();
+    render();
+    notify(stored ? message : '本機儲存不可用，請在關閉前下載 JSON 備份。');
+  }
+  function render() {
+    meetings = new Map(state.courses.map(c => [c.id,E.courseDates(state,c)]));
+    total = [...meetings.values()].reduce((n,ds)=>n+ds.length,0);
+    pairs = E.conflicts(state);
+    if (week>termWeeks()) week=0;
+    const forced = state.courses.some(c => c.day>5);
+    $('#weekend').checked = weekends || forced;
+    $('#weekend').disabled = forced;
+    $('#weekend').parentElement.title = forced ? '課表有週末課程，已自動顯示。' : '';
+    $('#week').innerHTML = '<option value="0">全部週次</option>' +
+      Array.from({length:termWeeks()},(_,i) => `<option value="${i+1}">第 ${i+1} 週</option>`).join('');
+    $('#week').value=week;
+    $('#prev').disabled=week===0;
+    $('#next').disabled=week===termWeeks();
+    $('#storage').classList.toggle('warn',!stored);
+    $('#storage').innerHTML = stored ? icon('save')+'僅存於此瀏覽器' : icon('alert')+'尚未儲存';
+    $('#term').innerHTML = icon('calendar')+range(state).replaceAll('-','/')+`<span class="sep"></span>共 ${termWeeks()} 週`;
+    $('#demo').hidden = !hasSamples();
+    $('#count').textContent=state.courses.length;
+    $('#export').disabled=!total;
+    $('#export').title = total ? '' : '學期內沒有可匯出的上課日期';
+    $('#status').innerHTML = pairs.length ? icon('alert')+`${pairs.length} 組衝堂` : icon('check')+'無衝堂';
+    $('#status').classList.toggle('alert',!!pairs.length);
+    $('#status').title='查看整學期衝堂檢查結果';
+    $('#list').innerHTML = ordered().map(c => {
+      const warn = pairs.some(p=>p.a===c.id || p.b===c.id) ? '衝堂' : !meetings.get(c.id).length ? '無堂次' : '';
+      return `<button class="row" style="${paint(c.color)}" data-action="edit" data-id="${c.id}" title="編輯${esc(c.name)}">
+        <span class="dot"></span><span class="row-copy"><span class="row-title"><strong>${esc(c.name)}</strong>
+        ${c.frequency==='all'?'':`<span class="period">${frequencies[c.frequency]}</span>`}
+        ${warn?`<span class="alert">${warn}</span>`:''}</span>
+        <small>${labels[c.day]}　${range(c)}</small></span>${icon('edit')}</button>`;
+    }).join('') || `<div class="empty">${icon('book')}還沒有課程<br>點選「新增課程」或課表空格。</div>`;
+    $('#offCount').textContent=state.excluded.length;
+    $('#daysOff').innerHTML=state.excluded.length?`<div class="chips">${state.excluded.map(d =>
+      `<button class="chip" data-action="holidays">${dateLabel(d)}（${labels[E.weekday(d)]}）</button>`).join('')}</div>`
+      : '<p class="empty">設定國定假日或校內停課日，匯出時會自動略過這些日期。</p>';
+    renderCalendar();
+  }
+
+  // Split concurrent blocks into columns, reusing a column when a class ends.
+  function columns(courses) {
+    let until=-1, group;
+    const groups=[];
+    for (const course of courses) {
+      const start=minutes(course.start), end=minutes(course.end);
+      if (start>=until) {
+        group={items:[],ends:[]};
+        groups.push(group);
+      }
+      let index=group.ends.findIndex(t=>t<=start);
+      if (index<0) index=group.ends.length;
+      group.ends[index]=end;
+      group.items.push({course,index,start,end});
+      until=Math.max(until,end);
+    }
+    return groups.flatMap(g=>g.items.map(item=>({...item,span:g.ends.length})));
+  }
+  function renderCalendar() {
+    const grid=$('#grid'), n=$('#weekend').checked?7:5, courses=ordered();
+    const start=Math.min(8,...courses.map(c=>Math.floor(minutes(c.start)/60)));
+    const end=Math.max(17,...courses.map(c=>Math.ceil(minutes(c.end)/60)));
+    const hours=end-start;
+    const hoursHTML=callback=>Array.from({length:hours},(_,i)=>callback(i+start)).join('');
+    grid.style.setProperty('--n',n);
+    grid.style.setProperty('--hours',hours);
+    let head='<div>時間</div>', body=`<div class="times">${hoursHTML(h=>`<span>${pad(h)}:00</span>`)}</div>`, visible=0;
+    for (let day=1;day<=n;day++) {
+      const date=week?dateFor(day):null;
+      const off=date && state.excluded.includes(date);
+      const out=date && (date<state.start || date>state.end);
+      head+=`<div class="${off?'off':''}">${labels[day]}${date ? `<span class="date">${dateLabel(date)}</span>` : ''}</div>`;
+      const slots=off || out ? '' : hoursHTML(h=>
+        `<button class="slot" data-action="slot" data-day="${day}" data-hour="${h}" aria-label="新增${labels[day]} ${pad(h)}:00 課程"></button>`);
+      const active=courses.filter(c=>c.day===day && (!date || meetings.get(c.id).includes(date)));
+      visible+=active.length;
+      const blocks=columns(active).map(({course:c,index,span,start:from,end:to})=>{
+        const warning=pairs.some(p=>(p.a===c.id||p.b===c.id) && (!date||p.dates.includes(date)));
+        const description=`${c.name}｜${frequencies[c.frequency]}${labels[day]} ${range(c)} ${c.room}${warning?'（衝堂）':''}`;
+        const duration=to-from;
+        const pos=`top:calc(${(from-start*60)/(60*hours)*100}% + 2px);height:calc(${duration/(hours*60)*100}% - 4px);left:calc(${index*100/span}% + 4px);width:calc(${100/span}% - 8px)`;
+        return `<button class="block${warning?' clash':''}${duration<75||span>1?' short':''}" style="${paint(c.color)};${pos}" title="${esc(description)}" aria-label="${esc(description)}" data-action="edit" data-id="${c.id}">
+          <strong>${esc(c.name)}${c.frequency!=='all'?`<b class="badge">${frequencies[c.frequency]}</b>`:''}</strong>
+          ${duration>=55?`<span>${c.start}<span class="to"> – ${c.end}</span></span>`:''}
+          ${duration>=85 && c.room?`<small>${icon('pin')}${esc(c.room)}</small>`:''}
+        </button>`;
+      }).join('');
+      body+=`<div class="day${off?' off':out?' out':''}">${slots}${blocks}</div>`;
+    }
+    grid.innerHTML=`<div class="calendar-head">${head}</div><div class="body-grid">${body}</div>`;
+    $('#total').textContent=week?`第 ${week} 週共 ${visible} 堂課`:`整學期共 ${total} 堂課`;
+  }
+
+  function openForm(title,content,submitText,onSave,extra='',destructive=false) {
+    const close=`<button type="button" class="btn icon-only plain" aria-label="關閉" data-action="cancel">${icon('x')}</button>`;
+    modal.innerHTML=`<form>
+      <header class="dialog-heading"><h2 id="modalTitle">${title}</h2>${close}</header>
+      <div class="dialog-content">${content}<p id="error" role="alert" hidden></p></div>
+      ${submitText?`<footer class="dialog-actions">${extra}<span class="grow"></span>
+        <button class="btn" type="button" data-action="cancel">取消</button>
+        <button class="btn ${destructive?'destructive':'primary'}" type="submit">${submitText}</button>
+      </footer>`:''}
+    </form>`;
+    const form=$('#modal form');
+    form.onsubmit=event=>{
+      event.preventDefault();
+      try { onSave?.(Object.fromEntries(new FormData(form))); }
+      catch (error) { showError(error.message); }
+    };
+    if (!modal.open) modal.showModal();
+    modal.scrollTop=0;
+    (form.querySelector('[autofocus]') || form.querySelector('[data-action=cancel]')).focus();
+    return form;
+  }
+  function showError(message) {
+    const box=$('#error');
+    box.hidden=false;
+    box.textContent=message;
+    box.scrollIntoView({block:'nearest'});
+  }
+  function chooseDates(container,initial,courseOnly=false) {
+    const dates=new Set(initial);
+    const draw=()=>{
+      container.querySelector('.chips').innerHTML=[...dates].sort().map(d =>
+        `<button type="button" class="chip" data-date="${d}" aria-label="移除 ${d}">${dateLabel(d)}（${labels[E.weekday(d)]}）${icon('x')}</button>`).join('');
+    };
+    container.innerHTML=`<div class="inline"><input aria-label="${courseOnly?'單堂':'全校'}停課日期" type="date" min="${state.start}" max="${state.end}">
+      <button type="button" class="btn tinted">加入</button></div><div class="chips"></div>`;
+    const input=container.querySelector('input');
+    const add=()=>{
+      if (!input.value || !input.validity.valid) {
+        showError(`請選擇 ${state.start} 至 ${state.end} 之間的日期。`);
+        return false;
+      }
+      $('#error').hidden=true;
+      dates.add(input.value);
+      input.value='';
+      draw();
+      return true;
+    };
+    container.querySelector('button').onclick=add;
+    container.querySelector('.chips').onclick=e=>{
+      const date=e.target.closest('[data-date]')?.dataset.date;
+      if (date) { dates.delete(date); draw(); }
+    };
+    draw();
+    return ()=>{
+      if (input.value && !add()) throw Error('停課日必須在學期內。');
+      return [...dates].sort();
+    };
+  }
+  function courseForm(existing,day=1,hour=9) {
+    if (!existing && state.courses.length>=100) return notify('每份課表最多可加入 100 筆課程。');
+    // Default to an available daytime slot. Explicit clicks keep their selected time.
+    if (!existing && arguments.length===0) {
+      const limit=$('#weekend').checked?7:5;
+      search: for (let d=1;d<=limit;d++) {
+        for (const h of [9,11,13,15,17,19]) {
+          const occupied=state.courses.some(c=>c.day===d && minutes(c.start)<h*60+110 && minutes(c.end)>h*60);
+          if (!occupied && E.courseDates(state,{day:d,frequency:'all'}).length) {
+            day=d;
+            hour=h;
+            break search;
+          }
+        }
+      }
+    }
+    const c=existing || {
+      name:'',room:'',day,start:pad(hour)+':00',end:hour>=22?'23:59':pad(hour+1)+':50',
+      frequency:'all',color:Object.keys(colors)[state.courses.length%Object.keys(colors).length],excluded:[]
+    };
+    const options=(dict,current)=>Object.entries(dict).filter(([,v])=>v).map(([k,v])=>
+      `<option value="${k}" ${String(current)===k?'selected':''}>${v}</option>`).join('');
+    const swatches=Object.entries(colors).map(([key,[name]])=>
+      `<label style="${paint(key)}" title="${name}"><input type="radio" name="color" value="${key}" aria-label="${name}" ${c.color===key?'checked':''}><span>${icon('tick')}</span></label>`).join('');
+    const body=`<div class="fields">
+      <label>課程名稱<input name="name" autofocus required maxlength="100" value="${esc(c.name)}" placeholder="例如：微積分"></label>
+      <label>教室（選填）<input name="room" maxlength="100" value="${esc(c.room)}" placeholder="例如：教學館 305"></label>
+      <div class="two"><label>星期<select name="day">${options(labels,c.day)}</select></label>
+        <label>上課週次<select name="frequency">${options(frequencies,c.frequency)}</select></label></div>
+      <div class="two"><label>開始時間<input type="time" required name="start" value="${c.start}"></label>
+        <label>結束時間<input type="time" required name="end" value="${c.end}"></label></div>
+      <div>課程顏色<div class="swatches">${swatches}</div></div>
+      <details ${c.excluded.length?'open':''}><summary>這門課的停課日</summary>
+        <div class="dates"></div></details>
+      <p class="hint" id="feedback" role="status"></p>
+    </div>`;
+    const remove=existing ? `<button class="btn icon-only destructive" title="刪除課程" aria-label="刪除課程" type="button" data-action="delete">${icon('trash')}</button>` : '';
+    const read=data=>({
+      id:existing?.id || newId(),day:Number(data.day),name:data.name.trim(),room:data.room.trim(),
+      start:data.start,end:data.end,color:data.color,frequency:data.frequency
+    });
+    const form=openForm(existing?'編輯課程':'新增課程',body,existing?'儲存變更':'新增課程',data=>{
+      const draft=read(data);
+      if (!draft.name) return showError('請填寫課程名稱。');
+      if (draft.start>=draft.end) return showError('結束時間必須晚於開始時間。跨夜課程請分成兩筆。');
+      draft.excluded=readDates();
+      const wrongDay=draft.excluded.find(d=>E.weekday(d)!==draft.day);
+      if (wrongDay) return showError(`${wrongDay} 並非${labels[draft.day]}，請調整這門課的停課日。`);
+      if (existing) Object.assign(existing,draft,{demo:false});
+      else state.courses.push(draft);
+      if (week && !E.courseDates(state,draft).includes(dateFor(draft.day))) week=0;
+      commit(existing?'已更新課程':'已新增課程');
+    },remove);
+    const readDates=chooseDates(form.querySelector('.dates'),c.excluded,true);
+    function update() {
+      const draft=read(Object.fromEntries(new FormData(form)));
+      const feedback=$('#feedback');
+      if (!draft.start || !draft.end || draft.start>=draft.end) {
+        feedback.textContent='請確認上課時間。';
+        return;
+      }
+      draft.excluded=[...form.querySelectorAll('[data-date]')].map(el=>el.dataset.date);
+      const check={...state,courses:[...state.courses.filter(other=>other!==existing),draft]};
+      const clash=E.conflicts(check).filter(p=>p.b===draft.id);
+      const num=E.courseDates(state,draft).length;
+      feedback.textContent=`學期內共 ${num} 堂課。`+(clash.length?`與「${clash.map(p=>find(p.a).name).join('」、「')}」衝堂。`:'');
+      feedback.classList.toggle('warning',!!clash.length || !num);
+    }
+    form.addEventListener('input',update);
+    form.querySelector('.dates').addEventListener('click',update);
+    form.querySelector('[data-action=delete]')?.addEventListener('click',()=>{
+      openForm('刪除課程',`<p>確定要刪除「${esc(c.name)}」及這門課的停課紀錄嗎？</p>`,'刪除課程',()=>{
+        state.courses=state.courses.filter(item=>item!==existing);
+        commit('已刪除課程');
+      },'',true);
+    });
+    update();
+  }
+  function settings() {
+    const body=`<div class="fields"><div class="two">
+      <label>開學日<input type="date" name="start" min="1980-01-01" max="9998-12-31" value="${state.start}" required></label>
+      <label>學期結束日<input type="date" name="end" min="1980-01-01" max="9998-12-31" value="${state.end}" required></label>
+      </div><div class="info" id="summary"></div>
+      <p class="hint">開學日所在的週一到週日算第 1 週。停課不改變單雙週順序，學期起訖日都算在內。</p></div>`;
+    const form=openForm('學期設定',body,'儲存設定',({start,end})=>{
+      if (!validTerm(start,end)) return showError('請檢查日期順序，學期最長為 54 週。');
+      state.start=start;
+      state.end=end;
+      for (const item of [state,...state.courses]) item.excluded=item.excluded.filter(d=>d>=start && d<=end);
+      week=0;
+      commit('學期日期已更新');
+    });
+    const update=()=>{
+      const {start,end}=Object.fromEntries(new FormData(form));
+      const count=[state,...state.courses].flatMap(c=>c.excluded).filter(d=>d<start || d>end).length;
+      $('#summary').textContent=validTerm(start,end) ? `共 ${E.weekOf(start,end)} 週，使用台北時間（UTC+8）。` +
+        (count?`儲存後會移除學期外的 ${count} 筆停課紀錄。`:''):'請確認學期起訖日，最多 54 週。';
+    };
+    form.oninput=update;
+    update();
+  }
+  function holidays() {
+    const form=openForm('全校停課日',`<div class="fields"><p>所有課程都會略過以下日期。單一課程停課，可在編輯課程時設定。</p>
+      <div class="dates"></div><p class="hint">學期範圍為 ${range(state).replaceAll('-','/')}。</p></div>`,'儲存停課日',()=>{
+      state.excluded=readDates();
+      commit('已更新全校停課日');
+    });
+    const readDates=chooseDates(form.querySelector('.dates'),state.excluded);
+  }
+
+  function conflicts() {
+    const sections=pairs.map(({a,b,dates})=>{
+      const ca=find(a), cb=find(b);
+      const start=ca.start>cb.start?ca.start:cb.start;
+      const end=ca.end<cb.end?ca.end:cb.end;
+      return `<details><summary>${esc(ca.name)} × ${esc(cb.name)}（${dates.length} 次）</summary>
+        <p>${labels[ca.day]}　${start} – ${end}</p><p class="hint">${dates.map(d=>d.replaceAll('-','/')).join('、')}</p>
+        <div class="chips">${[ca,cb].map(c=>`<button type="button" class="chip" data-action="edit" data-id="${c.id}">${icon('edit')}編輯${esc(c.name)}</button>`).join('')}</div></details>`;
+    }).join('');
+    openForm('整學期衝堂檢查',`<div class="fields"><p>${pairs.length?`共 ${pairs.length} 組衝堂。展開查看日期與重疊時間。`:'目前沒有衝堂。'}</p>${sections}
+      <p class="hint">只有實際上課日期相同、時間重疊的課才會衝堂。已排除停課日與錯開的單雙週課程。</p></div>`,'完成',()=>modal.close());
+  }
+  function download(name,content,type) {
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([content],{type}));
+    a.download=name;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+  }
+  function exportCalendar() {
+    const missing=state.courses.filter(c=>!meetings.get(c.id).length);
+    const warnings=[
+      hasSamples()?'這份課表含範例課程。若只想匯出自己的課，請先「移除範例」。':'',
+      pairs.length?`有 ${pairs.length} 組衝堂，繼續匯出會保留重疊的課程。`:'',
+      missing.length?`學期內沒有上課日期，將略過「${esc(missing.map(c=>c.name).join('」、「'))}」。`:''
+    ].filter(Boolean);
+    openForm('匯出行事曆',`<div class="fields">
+      <div class="info"><b>${state.courses.length-missing.length} 筆課程 · 共 ${total} 堂課</b>
+      <p>${range(state).replaceAll('-','/')}（台北時間）</p></div>
+      ${warnings.map(message=>`<p class="warning">${message}</p>`).join('')}
+      <p>下載後，將 .ics 檔匯入支援 iCalendar 的行事曆。</p>
+      <p class="hint">建議為這學期另建一個行事曆。檔案不會自動同步，重複匯入可能產生重複課程。</p></div>`,
+      icon('download')+'下載 .ics',()=>{
+        download(`課表-${state.start}.ics`,E.toICS(state),'text/calendar;charset=utf-8');
+        modal.close();
+        notify('已建立行事曆檔案');
+      });
+  }
+  function manage() {
+    openForm('資料管理',`<div class="fields"><p>課表只保存在這個瀏覽器。清除網站資料或移動檔案後，可能需要從備份還原。</p>
+      <button type="button" class="btn" data-action="backup">${icon('download')}下載課表備份（JSON）</button>
+      <button type="button" class="btn" data-action="restore">${icon('upload')}從 JSON 備份還原</button>
+      <button type="button" class="btn destructive" data-action="reset">${icon('trash')}清空課表</button>
+      <p class="hint">備份包含課名、教室與時間，請妥善保管。匯出的 .ics 僅供行事曆使用，無法在此還原。</p></div>`);
+  }
+  function help() {
+    openForm('如何使用課曆',`<div class="guide">
+      <h3>1　設定學期</h3><p>先移除範例，再填入開學及結束日期。第 1 週從開學日所在的星期一算起。</p>
+      <h3>2　填入每週課程</h3><p>點課表空格或「新增課程」。同一門課一週上兩次，就新增兩筆不同時段。點課程即可修改或刪除。</p>
+      <h3>3　確認停課和衝堂</h3><p>可設定全校或單科停課日。系統不會自動加入假日。選擇某一週即可查看該週實際上課情形。</p>
+      <h3>4　匯出行事曆</h3><p>按「匯出行事曆」下載 .ics 檔，在你的行事曆使用匯入功能。時間以台北為準，其他時區會顯示當地時間。</p>
+      <p class="hint">右上角「⋯」可以備份課表。所有資料皆在本機處理，不需要帳號或網路。</p></div>`,'知道了',()=>modal.close());
+  }
+  function changeWeek(value) {
+    week=Math.max(0,Math.min(value,termWeeks()));
+    render();
+  }
+  const actions={
+    settings,holidays,conflicts,help,more:manage,export:exportCalendar,
+    next:()=>changeWeek(week+1),prev:()=>changeWeek(week-1),
+    add:()=>courseForm(),slot:({day,hour})=>courseForm(null,Number(day),Number(hour)),
+    edit:({id})=>courseForm(find(id)),cancel:()=>modal.close(),
+    clearDemo:()=>openForm('移除範例課程','<p>只會移除未修改的範例課程。你新增或編輯過的課程、學期設定與全校停課日都會保留。</p>','移除範例',()=>{
+      state.courses=state.courses.filter(c=>!c.demo);
+      week=0;
+      commit('已移除範例，可以開始排課了');
+    }),
+    backup:()=>{
+      download(`課表備份-${state.start}.json`,JSON.stringify(state,null,2),'application/json;charset=utf-8');
+      modal.close();
+      notify('已建立課表備份');
+    },
+    restore:()=>$('#file').click(),
+    reset:()=>openForm('清空課表','<p>所有課程和停課日都會刪除，學期起訖日會保留。建議先下載備份。</p>','確認清空',()=>{
+      state.courses=[];
+      state.excluded=[];
+      week=0;
+      commit('已清空課表');
+    },'',true)
+  };
+  $('#file').onchange=async event=>{
+    const file=event.target.files[0];
+    if (!file) return;
+    event.target.value='';
+    try {
+      if (file.size>1024*1024) throw Error('請選擇不超過 1 MB 的 JSON 課表備份。');
+      const next=restore(await file.text());
+      openForm('還原課表',`<p>這份備份有 ${next.courses.length} 筆課程，學期為 ${range(next).replaceAll('-','/')}。還原將取代目前的課表，確定繼續嗎？</p>`,'確認還原',()=>{
+        state=next;
+        week=0;
+        commit('已還原課表');
+      });
+    } catch (err) {
+      showError(err instanceof SyntaxError?'讀取失敗，請選擇課曆的 JSON 備份。':err.message);
+    }
+  };
+  $('#weekend').onchange=event=>{ weekends=event.target.checked; renderCalendar(); };
+  $('#week').onchange=event=>changeWeek(Number(event.target.value));
+  document.addEventListener('click',event=>{
+    const el=event.target.closest('button[data-action]');
+    if (el && !el.disabled && Object.hasOwn(actions,el.dataset.action)) actions[el.dataset.action](el.dataset);
+  });
+  render();
+  if (firstLoadWarning) notify(firstLoadWarning);
+})();
+
+</script>
+</body>
+</html>

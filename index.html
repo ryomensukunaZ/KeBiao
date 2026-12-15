@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f6f7fb">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>課曆 KeBiao ｜ 課表轉行事曆</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%236151dd'/%3E%3Cpath d='M8 16l5 5 11-11' stroke='white' stroke-width='3' fill='none'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap bar-inner">
+      <div class="brand">
+        <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true">
+          <rect x="1" y="3" width="38" height="36" rx="11" fill="#6050dd"/>
+          <path d="M11 4v5m18-5v5" stroke="#6050dd" stroke-width="5" stroke-linecap="round"/>
+          <path d="M12 7v4m16-4v4" stroke="white" stroke-width="3.3" stroke-linecap="round"/>
+          <path d="M7 15h26v12a6 6 0 0 1-6 6H13a6 6 0 0 1-6-6Z" fill="white"/>
+          <path d="m14 24 4 4 8-8" fill="none" stroke="#6050dd" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>課曆</span><span lang="en">KeBiao</span>
+      </div>
+      <div class="bar-actions">
+        <span id="storage" role="status"></span>
+        <button class="btn plain" data-action="help" aria-label="使用說明"><i data-icon="help"></i><span>使用說明</span></button>
+        <button class="btn plain icon-only" data-action="more" aria-label="資料管理" title="資料管理"><i data-icon="more"></i></button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="hero">
+      <div>
+        <div class="headline"><h1>我的課表</h1><button id="demo" class="demo" data-action="clearDemo" title="移除未修改的範例課程" hidden>移除範例<i data-icon="x"></i></button></div>
+        <div id="term" class="sub"></div>
+      </div>
+      <div class="actions">
+        <button class="btn" data-action="settings"><i data-icon="sliders"></i>學期設定</button>
+        <button id="export" class="btn primary" data-action="export"><i data-icon="download"></i>匯出行事曆</button>
+      </div>
+    </div>
+    <div class="layout">
+      <section class="panel calendar" aria-labelledby="previewTitle">
+        <div class="toolbar">
+          <div class="title-row"><h2 id="previewTitle">課表預覽</h2><button id="status" data-action="conflicts"></button></div>
+          <button class="btn small tinted quick-add" data-action="add"><i data-icon="plus"></i>新增課程</button>
+          <div class="view">
+            <label class="toggle"><input type="checkbox" id="weekend"><span></span>顯示週末</label>
+            <div class="week-switch">
+              <button id="prev" aria-label="上一週" data-action="prev"><i data-icon="left"></i></button>
+              <label><select id="week" aria-label="選擇週次"></select><i data-icon="down"></i></label>
+              <button id="next" aria-label="下一週" data-action="next"><i data-icon="right"></i></button>
+            </div>
+          </div>
+        </div>
+        <div class="scroller" tabindex="0" aria-label="課表時間格，可橫向捲動"><div id="grid"></div></div>
+        <div class="foot"><span id="total"></span><span><i data-icon="clock"></i>台北時間 UTC+8</span></div>
+      </section>
+      <aside>
+        <section class="panel courses" aria-labelledby="courseTitle">
+          <div class="side-heading">
+            <div class="title-row"><h2 id="courseTitle">課程清單</h2><span class="count" id="count"></span></div>
+            <button class="btn small tinted" data-action="add"><i data-icon="plus"></i>新增課程</button>
+          </div>
+          <div id="list"></div>
+        </section>
+        <section class="panel rest" aria-labelledby="restTitle">
+          <div class="side-heading">
+            <div class="title-row"><h2 id="restTitle">全校停課日</h2><span class="count" id="offCount"></span></div>
+            <button class="btn small link" data-action="holidays"><i data-icon="plus"></i>設定</button>
+          </div>
+          <div id="daysOff"></div>
+        </section>
+      </aside>
+    </div>
+    <noscript>請在瀏覽器中啟用 JavaScript 以使用課曆。</noscript>
+  </main>
+  <dialog id="modal" aria-labelledby="modalTitle"></dialog>
+  <input type="file" id="file" hidden accept=".json,application/json">
+  <div id="toast" role="status" hidden></div>
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
